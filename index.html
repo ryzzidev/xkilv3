@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XKIL V3 VIP BY RYZZI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glitch {
+            position: relative;
+            text-shadow: 0.05em 0 0 rgba(255, 255, 255, 0.75),
+                -0.025em -0.05em 0 rgba(255, 255, 255, 0.75),
+                0.025em 0.05em 0 rgba(255, 255, 255, 0.75);
+            animation: glitch 500ms infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 #fff, -0.05em -0.025em 0 #fff, 0.025em 0.05em 0 #fff; }
+            50% { text-shadow: 0.025em 0.05em 0 #fff, 0.05em 0 0 #fff, 0 -0.05em 0 #fff; }
+            100% { text-shadow: -0.025em 0 0 #fff, -0.025em -0.025em 0 #fff, -0.025em -0.05em 0 #fff; }
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 99;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0) 100%);
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 6s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        .cyber-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .cyber-card.selected {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar {
+            height: 2px;
+            background: #111;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #fff;
+            width: 0%;
+        }
+
+        input, select {
+            background: #000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: white !important;
+            outline: none !important;
+        }
+
+        input:focus {
+            border-color: #fff !important;
+        }
+
+        #system-msg {
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #system-msg.active {
+            transform: translateY(0%);
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+
+    <!-- NOTIFIKASI CUSTOM -->
+    <div id="system-msg" class="fixed bottom-0 left-0 right-0 z-[200] p-6 bg-white text-black font-bold border-t-4 border-black hidden">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-[10px] uppercase tracking-[0.3em]">System Message</p>
+                <p id="msg-text" class="text-sm mt-1">PESAN SISTEM DI SINI</p>
+            </div>
+            <button onclick="closeMsg()" class="border-2 border-black px-4 py-2 text-xs hover:bg-black hover:text-white transition-colors">OK</button>
+        </div>
+    </div>
+
+    <!-- 1. SPLASH SCREEN -->
+    <div id="splash" class="fixed inset-0 flex flex-col items-center justify-center z-[100] bg-black">
+        <div class="text-center animate__animated animate__fadeIn">
+            <h1 class="text-5xl font-bold glitch tracking-tighter mb-4"></h1>XKIL V3 VIP</h1>
+            <p class="text-[10px] tracking-[1em] opacity-30 uppercase animate-pulse">tunggu sebentar bro</p>
+        </div>
+    </div>
+
+    <!-- 2. LOGIN SCREEN -->
+    <div id="login" class="hidden fixed inset-0 flex flex-col items-center justify-center px-10 bg-black z-50">
+        <div class="w-full max-w-xs text-center">
+            <h2 class="text-sm font-bold tracking-[0.5em] mb-12 opacity-60">MASUKKAN PASSWORD</h2>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <input type="password" id="passInput" placeholder="••••••••" 
+                    class="w-full p-5 text-center tracking-[1em] border-none bg-white/5 rounded-lg focus:ring-1 focus:ring-white">
+                <button type="submit" 
+                    class="w-full bg-white text-black font-bold py-5 text-xs tracking-widest active:scale-95 transition-all">
+                    LOGIN
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. DASHBOARD (HOME) -->
+    <div id="dashboard" class="hidden min-h-screen p-6 pt-16 pb-32 overflow-y-auto">
+        <header class="mb-10 flex justify-between items-end border-b border-white/10 pb-4">
+            <div>
+                <p class="text-[8px] opacity-40 uppercase tracking-widest mb-1">Status: Online</p>
+                <h1 class="text-xl font-bold tracking-tighter">XKIL V3 VIP</h1>
+            </div>
+            <div class="text-right">
+                <p id="clock" class="text-xs font-bold">00:00:00</p>
+                <p class="text-[8px] opacity-30 uppercase">Local Time</p>
+            </div>
+        </header>
+
+        <!-- Target Info -->
+        <div class="mb-8 p-4 bg-white/5 border border-white/10">
+            <div class="flex justify-between items-center mb-4">
+                <label class="text-[10px] font-bold opacity-40 tracking-widest">INFO TARGET</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] opacity-40">SUCCESS RATE:</span>
+                    <span id="rate-display" class="text-[9px] font-bold text-white">0%</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <select id="country" onchange="updateRate()" class="p-4 w-24 text-xs font-bold bg-transparent border border-white/20">
+                    <option value="+62">ID +62</option>
+                    <option value="+60">MY +60</option>
+                </select>
+                <input type="number" id="targetNum" placeholder="Nomor WhatsApp..." oninput="updateRate()"
+                    class="flex-1 p-4 text-xs font-bold bg-transparent border border-white/20">
+            </div>
+        </div>
+
+        <!-- Exploit List -->
+        <div class="space-y-3">
+            <label class="text-[10px] font-bold opacity-40 block tracking-widest mb-2">PILIH MENU BUG</label>
+            
+            <div onclick="selectBug(this, 'STAPION_V3', 98)" class="bug-option cyber-card p-5 cursor-pointer flex justify-between items-center transition-all">
+                <div>
+                    <p class="text-xs font-bold">STAPION V3</p>
+                    <p class="text-[9px] opacity-40 mt-1 uppercase italic tracking-tighter">Freeze Total & Ghost Touch</p>
+                </div>
+                <div class="status-dot w-2 h-2 rounded-full border border-white/30"></div>
+            </div>
+
+            <div onclick="selectBug(this, 'RYZ_OVERFLOW', 85)" class="bug-option cyber-card p-5 cursor-pointer flex justify-between items-center transition-all">
+                <div>
+                    <p class="text-xs font-bold">RYZ OVERFLOW</p>
+                    <p class="text-[9px] opacity-40 mt-1 uppercase italic tracking-tighter">WA Crash Loops & Memory Leak</p>
+                </div>
+                <div class="status-dot w-2 h-2 rounded-full border border-white/30"></div>
+            </div>
+
+            <div onclick="selectBug(this, 'SPRING_IOS', 92)" class="bug-option cyber-card p-5 cursor-pointer flex justify-between items-center transition-all">
+                <div>
+                    <p class="text-xs font-bold">CRASH IOS</p>
+                    <p class="text-[9px] opacity-40 mt-1 uppercase italic tracking-tighter">iOS Crashed</p>
+                </div>
+                <div class="status-dot w-2 h-2 rounded-full border border-white/30"></div>
+            </div>
+
+            <div onclick="selectBug(this, 'THERMAL_TRIP', 74)" class="bug-option cyber-card p-5 cursor-pointer flex justify-between items-center transition-all">
+                <div>
+                    <p class="text-xs font-bold">A-SERIES THERMAL TRIP</p>
+                    <p class="text-[9px] opacity-40 mt-1 uppercase italic tracking-tighter">High CPU Usage & Overheat</p>
+                </div>
+                <div class="status-dot w-2 h-2 rounded-full border border-white/30"></div>
+            </div>
+        </div>
+
+        <!-- Execute Footer -->
+        <div class="fixed bottom-0 left-0 right-0 p-6 bg-black/80 backdrop-blur-lg border-t border-white/10">
+            <button onclick="handleExecute()" class="w-full bg-white text-black font-bold p-5 text-xs tracking-[0.4em] hover:bg-gray-200 active:scale-[0.98] transition-all uppercase">
+                Mulai Eksekusi
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. PROCESSING SCREEN -->
+    <div id="processing" class="hidden fixed inset-0 bg-black z-[150] p-10 flex flex-col justify-center">
+        <div class="mb-10">
+            <h2 class="text-2xl font-bold tracking-tighter mb-2 animate-pulse">EXECUTING...</h2>
+            <p id="procStatus" class="text-[9px] opacity-40 uppercase tracking-[0.3em]">Bypassing WA Protection...</p>
+        </div>
+        <div class="progress-bar mb-6">
+            <div id="pFill" class="progress-fill transition-all duration-300"></div>
+        </div>
+        <div id="logs" class="h-64 overflow-hidden text-[8px] opacity-30 space-y-2 font-mono">
+        </div>
+    </div>
+
+    <!-- 5. SUCCESS SCREEN -->
+    <div id="success" class="hidden fixed inset-0 bg-black z-[180] p-12 flex flex-col items-center justify-center text-center">
+        <div class="w-20 h-20 border-2 border-white flex items-center justify-center mb-10 animate__animated animate__zoomIn">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h2 class="text-3xl font-bold mb-4 tracking-tighter">TARGET TERKENA</h2>
+        <div class="p-6 border border-white/10 bg-white/5 w-full">
+            <p class="text-[10px] leading-loose opacity-60 uppercase tracking-widest">
+                Bug berhasil dikirim. Target sedang mengalami <span class="text-white underline">System Crash</span>. Mohon tunggu 5 menit untuk hasil maksimal.
+            </p>
+        </div>
+        <!-- Button Balik Ke Home -->
+        <button onclick="backToHome()" class="mt-12 w-full bg-white text-black font-bold py-5 text-[10px] tracking-[0.5em] uppercase hover:bg-gray-200 transition-all">KEMBALI KE HOME</button>
+    </div>
+
+    <script>
+        let selectedPayload = "";
+        let baseRate = 0;
+
+        // Clock
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toTimeString().split(' ')[0];
+        }, 1000);
+
+        // Splash to Login
+        setTimeout(() => {
+            document.getElementById('splash').classList.add('animate__animated', 'animate__fadeOut');
+            setTimeout(() => {
+                document.getElementById('splash').classList.add('hidden');
+                document.getElementById('login').classList.remove('hidden');
+            }, 800);
+        }, 3000);
+
+        // Custom Notif
+        function showMsg(text) {
+            const el = document.getElementById('system-msg');
+            document.getElementById('msg-text').innerText = text;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('active'), 10);
+        }
+
+        function closeMsg() {
+            const el = document.getElementById('system-msg');
+            el.classList.remove('active');
+            setTimeout(() => {
+                el.classList.add('hidden');
+            }, 400);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('passInput').value.trim();
+            if(pass === "admin99") {
+                document.getElementById('login').classList.add('animate__animated', 'animate__fadeOut');
+                setTimeout(() => {
+                    document.getElementById('login').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                }, 500);
+            } else {
+                showMsg("PASSWORD SALAH! AKSES DITOLAK.");
+                document.getElementById('passInput').value = "";
+            }
+        }
+
+        function updateRate() {
+            const num = document.getElementById('targetNum').value;
+            const rateEl = document.getElementById('rate-display');
+            if(num.length > 5 && selectedPayload) {
+                let currentRate = baseRate + Math.floor(Math.random() * 5);
+                rateEl.innerText = currentRate + "%";
+                rateEl.style.color = currentRate > 90 ? "#fff" : "#888";
+            } else {
+                rateEl.innerText = "0%";
+            }
+        }
+
+        function selectBug(el, name, rate) {
+            document.querySelectorAll('.bug-option').forEach(card => {
+                card.classList.remove('selected');
+                card.querySelector('.status-dot').classList.remove('bg-white');
+            });
+            el.classList.add('selected');
+            el.querySelector('.status-dot').classList.add('bg-white');
+            selectedPayload = name;
+            baseRate = rate;
+            updateRate();
+        }
+
+        function handleExecute() {
+            const num = document.getElementById('targetNum').value;
+            if(!num) return showMsg("MASUKKAN NOMOR TARGET!");
+            if(!selectedPayload) return showMsg("PILIH JENIS PAYLOAD BUG!");
+
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('processing').classList.remove('hidden');
+            runProcess();
+        }
+
+        // Fungsi Baru: Balik ke Home (Reset State)
+        function backToHome() {
+            // Reset Variable
+            selectedPayload = "";
+            baseRate = 0;
+            
+            // Reset UI Inputs
+            document.getElementById('targetNum').value = "";
+            document.getElementById('rate-display').innerText = "0%";
+            document.getElementById('pFill').style.width = "0%";
+            document.getElementById('logs').innerHTML = "";
+            document.getElementById('procStatus').innerText = "Bypassing WA Protection...";
+
+            // Reset Bug Selection UI
+            document.querySelectorAll('.bug-option').forEach(card => {
+                card.classList.remove('selected');
+                card.querySelector('.status-dot').classList.remove('bg-white');
+            });
+
+            // Switch Screen
+            document.getElementById('success').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            showMsg("SESI BARU DIMULAI. SILAHKAN INPUT TARGET.");
+        }
+
+        function runProcess() {
+            const fill = document.getElementById('pFill');
+            const status = document.getElementById('procStatus');
+            const logs = document.getElementById('logs');
+            const target = document.getElementById('country').value + document.getElementById('targetNum').value;
+
+            const sequences = [
+                { p: 10, s: "Initialing Kernel Link...", log: "> Link established via port 8080" },
+                { p: 25, s: "Bypassing WA Encryption...", log: "> SSL Handshake ignored" },
+                { p: 40, s: "Injecting Payload: " + selectedPayload, log: "> Injecting binary data to target" },
+                { p: 60, s: "Flooding UDP Packets...", log: "> Sending cluster packets to " + target },
+                { p: 85, s: "System Overload Induced...", log: "> Target RAM usage critical" },
+                { p: 100, s: "Execution Completed.", log: "> Signal failure detected on target device" }
+            ];
+
+            let step = 0;
+            const timer = setInterval(() => {
+                if(step < sequences.length) {
+                    const data = sequences[step];
+                    fill.style.width = data.p + "%";
+                    status.innerText = data.s;
+                    
+                    const l = document.createElement('p');
+                    l.innerText = data.log;
+                    l.className = "animate__animated animate__fadeInLeft";
+                    logs.prepend(l);
+                    
+                    step++;
+                } else {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        document.getElementById('processing').classList.add('hidden');
+                        document.getElementById('success').classList.remove('hidden');
+                    }, 1500);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
